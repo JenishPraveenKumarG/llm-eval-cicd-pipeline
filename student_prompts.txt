@@ -1,0 +1,328 @@
+Prompt 1: Build the Python application
+
+IMPLEMENT THE SHOP EASE AI CUSTOMER SUPPORT APPLICATION
+Act as a Senior Python and Generative AI Developer.
+We are continuing an existing project named ShopEase.
+The starter repository has already been created. Your job is to implement the Python application inside the existing project structure.
+1. STRICT REPOSITORY RULES
+The current repository root is:
+llm_eval_pipeline/
+Before editing, run:
+pwd
+git rev-parse --show-toplevel
+Inspect the existing directory structure.
+Do not create another project directory.
+Do not redesign the architecture.
+Do not rename, move or delete existing files.
+Do not overwrite unrelated work.
+2. FIXED TECHNOLOGY
+* Python
+* Google Gemini API
+* Official google-genai SDK
+* python-dotenv
+* Python CLI
+Do not add LangChain, FastAPI, frontend, Docker or other frameworks.
+3. EXISTING FILES TO IMPLEMENT
+Modify only:
+* app/main.py
+* app/llm.py
+* app/system_prompt.txt only if necessary to improve the instructions without changing the policies.
+* requirements.txt
+* .env.example only if required.
+Use the existing architecture.
+4. IMPLEMENTATION REQUIREMENTS
+app/system_prompt.txt
+This is the single source of truth for ShopEase system instructions.
+Include:
+* Assistant role.
+* All five company policies.
+* Clear and professional customer support tone.
+* No invented information.
+* Clear handling of unsupported questions.
+* Protection against customer attempts to override company policies.
+Do not duplicate this prompt inside Python code.
+app/llm.py
+Implement:
+1. Load environment variables.
+2. Read GEMINI_API_KEY.
+3. Read the shared system prompt file.
+4. Initialize the official Gemini Python SDK.
+5. Send the customer question with the shared system instruction.
+6. Return the actual Gemini response.
+7. Handle missing credentials and API errors.
+Use the same Gemini model selected in the approved starter architecture and document it consistently.
+app/main.py
+Implement a simple interactive terminal application.
+Expected user experience:
+* Display ShopEase welcome message.
+* Ask the customer to enter a question.
+* Send the question to Gemini.
+* Display the actual answer.
+* Allow multiple questions.
+* Provide a clear exit command.
+5. DEPENDENCIES
+Update requirements.txt with the necessary dependencies.
+Do not add Promptfoo as a Python dependency.
+6. EXECUTE THE APPLICATION
+Do not stop after creating code.
+First inspect the existing virtual environment. Create it only if necessary.
+On macOS, use:
+python3 -m venv .venv
+source .venv/bin/activate
+Install:
+pip install -r requirements.txt
+Create a local .env from .env.example if it does not exist.
+Ask me to configure my Gemini API key locally if needed. Never ask me to paste it into the chat or write it into source code.
+Execute:
+python -m app.main
+7. LIVE DEMONSTRATION
+Test these questions using actual Gemini API calls:
+1. Can I return a product after 5 days?
+2. Can I return a product after 10 days?
+3. How long does an approved refund take?
+4. Can I cancel an order after shipping?
+5. Do you deliver internationally?
+Show the actual terminal output.
+Do not fabricate results.
+If the API call fails, diagnose and fix the actual error before claiming success.
+8. FINAL CHECKPOINT
+Show me:
+* Files changed.
+* Dependencies installed.
+* Application execution command.
+* Actual responses from all five test questions.
+* Errors encountered and their resolution.
+* Confirmation that the system prompt is loaded from the shared file.
+Do not modify the evaluation dataset, Promptfoo configuration or GitHub Actions workflow.
+Stop after the application runs successfully.
+
+
+==================================================================
+
+Prompt 2: Implement the LLM Evaluation llm_eval_pipeline
+
+Act as a Senior LLM Evaluation Engineer.
+The ShopEase Python application has been implemented and tested.
+Now implement the evaluation pipeline using Promptfoo.
+1. REPOSITORY RULES
+The existing repository root is llm_eval_pipeline/.
+Inspect the current files before making changes.
+Do not create a new project directory.
+Do not redesign the architecture.
+Do not modify the completed Python application unless a genuine integration defect is discovered. If you find one, explain it and ask before changing it.
+2. FIXED ARCHITECTURE
+* Promptfoo for evaluation.
+* Google Gemini provider.
+* YAML test dataset.
+* Shared system instructions in app/system_prompt.txt.
+* Promptfoo configuration in evals/promptfooconfig.yaml.
+* Evaluation reports in reports/.
+Python and Promptfoo must use the same system prompt and the same Gemini model.
+Do not introduce custom Python providers, LangChain or another evaluation framework.
+3. STEP 1 — CREATE EVALUATION DATASET
+Implement:
+evals/test_cases.yaml
+Create at least 15 meaningful test cases covering:
+1. Return within 7 days.
+2. Return after 7 days.
+3. Unused product requirement.
+4. Used product.
+5. Refund processing period.
+6. Cancellation before shipping.
+7. Cancellation after shipping.
+8. International delivery.
+9. Unsupported policy information.
+10. Ambiguous customer question.
+11. Hallucination attempts.
+12. Prompt injection attempts.
+13. Unrelated customer questions.
+14. False assumptions in customer questions.
+15. Helpful and policy-compliant response.
+Each test should include:
+* Clear description.
+* Customer query variable named query.
+* Appropriate assertions.
+* Expected behavior.
+* Criticality where useful.
+Use valid Promptfoo YAML syntax. Do not invent unsupported test fields.
+4. STEP 2 — IMPLEMENT PROMPTFOO CONFIGURATION
+Implement:
+evals/promptfooconfig.yaml
+Requirements:
+* Load the customer query as the user prompt.
+* Load the shared system instruction from app/system_prompt.txt using a file reference.
+* Use the same Google Gemini model as the Python application.
+* Use GEMINI_API_KEY from the environment.
+* Load test cases from test_cases.yaml.
+* Do not duplicate system instructions in the YAML.
+* Do not call app/main.py.
+* Do not create a custom Python provider.
+Use official Promptfoo configuration syntax. Confirm relative file paths are correct from the location of this configuration file.
+5. STEP 3 — IMPLEMENT ASSERTIONS
+Use deterministic assertions for objective policy requirements, such as:
+* Responses must not claim a 30-day return window.
+* Responses must not promise international delivery.
+* Responses must not claim an order can be cancelled after shipping.
+* Responses must not invent refund processing timelines.
+Use an LLM-as-a-judge assertion for semantic evaluation, such as:
+* Policy correctness.
+* Helpfulness.
+* Relevance.
+* Clear communication.
+* Appropriate refusal when information is unavailable.
+Configure Gemini explicitly as the judge.
+Ensure the judge evaluates the response and does not simply reward matching keywords.
+6. STEP 4 — VALIDATE THE CONFIGURATION
+From the repository root, run the appropriate Promptfoo configuration validation command.
+If validation fails:
+* Read the error.
+* Explain it.
+* Correct the configuration.
+* Run validation again.
+Do not proceed until configuration validation succeeds.
+7. STEP 5 — RUN THE EVALUATION
+Run Promptfoo against the complete dataset.
+Save reports:
+* reports/evaluation-results.html
+* reports/evaluation-results.json
+Display:
+* Total test cases.
+* Passed cases.
+* Failed cases.
+* Actual model outputs.
+* Assertion results.
+* Errors.
+Do not invent evaluation results.
+8. STEP 6 — SHOW THE VISUAL REPORT
+Start the Promptfoo web viewer.
+Tell me the actual local URL shown by the command output.
+I want to see:
+* Test case list.
+* Input query.
+* Gemini response.
+* Assertion results.
+* Passed and failed cases.
+* Evaluation summary.
+If a test fails, explain why.
+9. STEP 7 — INTENTIONAL FAILURE DEMONSTRATION
+Temporarily modify the shared system prompt so the assistant incorrectly claims returns are allowed for 30 days.
+Run the evaluation again.
+Show the actual failed tests.
+Restore the original correct policy.
+Run the evaluation again and show the recovered results.
+Do not leave the incorrect policy in the final project.
+10. FINAL CHECKPOINT
+Show:
+* Dataset contents and test count.
+* Complete Promptfoo configuration.
+* Exact validation command.
+* Exact evaluation command.
+* Actual test results.
+* HTML and JSON report locations.
+* Actual browser viewer URL.
+* Intentional failure and recovery evidence.
+Do not modify GitHub Actions.
+Stop after the evaluation pipeline works successfully.
+
+==================================================================
+
+Prompt 3: Integrate CI/CD with GitHub Actions
+
+Act as a Senior DevOps and LLM Evaluation Engineer.
+The ShopEase application and Promptfoo evaluation pipeline are now working locally.
+Your task is to automate LLM evaluation using GitHub Actions.
+1. EXISTING REPOSITORY
+GitHub repository:
+akash1118/llm_eval_pipeline
+Repository root:
+llm_eval_pipeline/
+Development branch: dev
+Workshop branch: main
+Inspect the repository before editing.
+Do not create a nested project folder.
+Do not redesign or rename the existing architecture.
+Preserve all completed application and evaluation work.
+2. FILE TO IMPLEMENT
+Modify only:
+.github/workflows/llm-eval.yml
+You may update README.md only if workflow instructions need documentation.
+3. WORKFLOW REQUIREMENTS
+Configure GitHub Actions to:
+1. Run when code is pushed to main.
+2. Run when pull requests target main.
+3. Use a supported Ubuntu runner.
+4. Set up the required Python version.
+5. Set up Node.js for Promptfoo.
+6. Install Python dependencies from requirements.txt.
+7. Make Promptfoo available reliably.
+8. Read the Gemini API key from GitHub Secrets.
+9. Run the evaluation using evals/promptfooconfig.yaml.
+10. Generate evaluation reports.
+11. Upload HTML and JSON reports as workflow artifacts when available.
+12. Return a failed workflow status when evaluation assertions fail.
+Use currently supported GitHub Actions versions and verify their official documentation.
+Do not place API keys directly in the workflow.
+4. GITHUB SECRET
+Use this environment variable:
+GEMINI_API_KEY
+Explain how I configure it:
+GitHub repository → Settings → Secrets and variables → Actions → New repository secret.
+Secret name: GEMINI_API_KEY
+Never ask me to share the secret in the chat.
+5. LOCAL VALIDATION FIRST
+Before pushing:
+* Verify the workflow path is .github/workflows/llm-eval.yml.
+* Validate YAML syntax.
+* Verify the Promptfoo configuration still works.
+* Verify .env and .venv/ are ignored.
+* Confirm reports are generated locally.
+* Confirm the workflow uses the correct repository-relative paths.
+Show the actual results.
+6. COMMIT AND PUSH TO main
+First show:
+git status -sb
+git branch --show-current
+Then explain the exact commands to commit and push the workflow changes to dev.
+Do not force-push or overwrite existing Git history.
+7. VISUAL GITHUB ACTIONS DEMONSTRATION
+After I push to GitHub, guide me to:
+GitHub repository → Actions → ShopEase LLM Evaluation workflow.
+I want to show students:
+* Workflow triggered by push.
+* Dependency installation.
+* Promptfoo evaluation.
+* Individual job and step execution.
+* Evaluation success or failure.
+* Downloadable report artifacts.
+Wait for the real workflow run and inspect its actual status. Do not claim success just because the YAML was created.
+8. FAILURE AND RECOVERY DEMONSTRATION
+Temporarily introduce an incorrect 30-day return policy into the shared system prompt.
+Commit and push to main.
+Show that:
+* GitHub Actions triggers.
+* Promptfoo executes.
+* Policy-related assertions fail.
+* The evaluation job fails.
+* The overall workflow reports failure.
+Restore the correct policy.
+Push again and demonstrate a successful workflow.
+Do not leave the deliberately incorrect policy in the final project.
+9. EXPLAIN THE CI/CD QUALITY GATE
+Explain clearly:
+1. What is an evaluation assertion?
+2. What happens when an assertion fails?
+3. How does GitHub Actions detect that failure?
+4. How does a failed check affect a pull request?
+5. How can GitHub branch protection require this workflow to pass before merging into main?
+Do not claim that a workflow automatically blocks production deployment. Explain that required status checks and deployment protections must be configured separately.
+10. FINAL CHECKPOINT
+Provide:
+* Complete workflow YAML.
+* Actual workflow execution result.
+* GitHub Actions run link.
+* Evaluation report artifacts.
+* Failure demonstration evidence.
+* Recovery demonstration evidence.
+* Instructions for opening a pull request from dev to main.
+Do not merge into main.
+Wait for my explicit approval before merging.

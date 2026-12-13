@@ -1,0 +1,30 @@
+# Promptfoo configuration for the ShopEase evaluation
+#
+# Run every Promptfoo command from the repository root:
+#   validate: npx promptfoo@0.127.0 validate config -c evals/promptfooconfig.yaml
+#   evaluate: npx promptfoo@0.127.0 eval -c evals/promptfooconfig.yaml --no-cache -j 2 \
+#               -o reports/evaluation-results.html -o reports/evaluation-results.json
+#   view:     npx promptfoo@0.127.0 view
+#
+# Paths starting with file:// are resolved relative to THIS file's folder (evals/).
+# GEMINI_API_KEY is loaded from .env locally or GitHub Secrets in CI.
+
+description: "ShopEase customer support assistant evaluation"
+
+# Shared system prompt (single source of truth with app/llm.py).
+# {{query}} inside app/system_prompt.txt is populated from each test's vars.query.
+prompts:
+  - file://../app/system_prompt.txt
+
+# Model under test. Matches GEMINI_MODEL in .env and DEFAULT_MODEL in app/llm.py.
+providers:
+  - id: google:gemini-3.5-flash-lite
+    label: shopease-gemini-3.5-flash-lite
+
+# Explicit Gemini judge for all llm-rubric semantic assertions.
+defaultTest:
+  options:
+    provider: google:gemini-3.8-flash
+
+# Evaluation test cases.
+tests: file://test_cases.yaml

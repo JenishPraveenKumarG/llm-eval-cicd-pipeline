@@ -1,0 +1,130 @@
+# ShopEase LLM evaluation quality gate
+#
+# Runs Promptfoo evaluations against Google Gemini on every push to main (or dev),
+# on pull requests targeting main, and via manual workflow_dispatch.
+# When any assertion fails, Promptfoo exits with code 100, failing the evaluation
+# step, the job, and the workflow status check.
+#
+# Required repository secret: GEMINI_API_KEY
+#   GitHub repository > Settings > Secrets and variables > Actions > New repository secret
+
+name: ShopEase LLM Evaluation
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llm-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROMPTFOO_VERSION: "0.127.0"
+  PROMPTFOO_DISABLE_UPDATE: "true"
+
+jobs:
+  eval:
+    name: Promptfoo evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify ShopEase Python app imports
+        run: python -c "import app.llm, app.main; print('ShopEase app imports OK, model:', app.llm.get_model())"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Validate Promptfoo configuration
+        run: |
+          npx --yes "promptfoo@${PROMPTFOO_VERSION}" --version
+          npx --yes "promptfoo@${PROMPTFOO_VERSION}" validate config -c evals/promptfooconfig.yaml
+
+      - name: Check GEMINI_API_KEY secret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY secret is not set. Add it under Settings > Secrets and variables > Actions. (Pull requests from forks do not receive repository secrets.)"
+            exit 1
+          fi
+          echo "GEMINI_API_KEY is configured."
+
+      - name: Run Promptfoo evaluation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          mkdir -p reports
+          npx --yes "promptfoo@${PROMPTFOO_VERSION}" eval \
+            -c evals/promptfooconfig.yaml \
+            --no-cache \
+            --no-progress-bar \
+            -j 2 \
+            -o reports/evaluation-results.html \
+            -o reports/evaluation-results.json
+
+      - name: Write evaluation summary
+        if: always()
+        run: |
+          if [ ! -f reports/evaluation-results.json ]; then
+            echo "No evaluation report was produced." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+
+          with open("reports/evaluation-results.json", encoding="utf-8") as fh:
+              data = json.load(fh)
+          results = data["results"]["results"]
+          stats = data["results"]["stats"]
+          print("## ShopEase LLM evaluation")
+          print(
+              f"**Passed:** {stats['successes']} | "
+              f"**Failed:** {stats['failures']} | "
+              f"**Errors:** {stats['errors']} | "
+              f"**Total:** {len(results)}"
+          )
+          print()
+          print("| Result | Test case |")
+          print("|---|---|")
+          for entry in results:
+              mark = "PASS" if entry["success"] else "FAIL"
+              desc = entry.get("testCase", {}).get("description", "")
+              print(f"| {mark} | {desc} |")
+          EOF
+
+      - name: Upload evaluation reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: promptfoo-reports
+          path: |
+            reports/evaluation-results.html
+            reports/evaluation-results.json
+          if-no-files-found: warn
+          retention-days: 14
